@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Observaciones de Seguridad · Patagonia Resources</title>
+<meta name="theme-color" content="#0d1b27">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Observaciones">
+<style>
+/* Estilo del Panel de Pozos de Patagonia Resources: azul petróleo oscuro, celeste de acento, verde/rojo de estado. Tema único oscuro. */
+:root{
+  --bg:#0b1520; --bar:#0d1b27; --panel:#112230; --panel-2:#16293a; --line:#1f3647; --line-2:#2a465b;
+  --fg:#e6eef5; --muted:#8aa0b3; --dim:#5f7689;
+  --accent:#29b6d8; --accent-fg:#06202a; --accent-soft:rgba(41,182,216,.14);
+  --green:#2ecc71; --green-soft:rgba(46,204,113,.16);
+  --red:#e5484d; --red-soft:rgba(229,72,77,.16);
+  --gold:#d9a93a; --gold-soft:rgba(217,169,58,.16);
+  --orange:#f08c2e;
+  --brand:#c8102e;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.photo:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Barra superior */
+header.bar{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:grid;gap:10px;padding-block:10px 0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{background:#fff;border-radius:10px;padding:5px 9px;flex:none;display:grid;place-items:center;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.logo img{display:block;height:34px;width:auto}
+.brand .t{min-width:0}
+.brand h1{margin:0;font-size:1.02rem;line-height:1.15;font-weight:700;letter-spacing:.01em;text-wrap:balance}
+.brand small{display:block;font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:20px;padding:4px 10px;font-size:.75rem;font-weight:600;color:var(--muted);white-space:nowrap;background:transparent;cursor:pointer}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.net.off i{background:var(--red)}
+.net.off{color:var(--fg)}
+.tabs{display:flex;gap:2px}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 6px 11px;border-bottom:2px solid transparent;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .cnt{font-family:var(--mono);font-size:.7rem;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;letter-spacing:0}
+
+main{padding-block:16px calc(48px + env(safe-area-inset-bottom,0px))}
+.notice{border:1px solid var(--line-2);background:var(--panel);border-radius:10px;padding:10px 14px;font-size:.9rem;margin-bottom:14px;color:var(--fg)}
+.notice.demo{border-color:rgba(41,182,216,.4);background:var(--accent-soft)}
+.notice.warn{border-color:rgba(217,169,58,.45);background:var(--gold-soft)}
+.pend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.pend b{font-family:var(--mono)}
+
+/* Login */
+.login{max-width:400px;margin:6vh auto 0;display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.login .logo{justify-self:start}
+.login .logo img{height:44px}
+.login h2{margin:4px 0 0;font-size:1.35rem}
+.login p{margin:0;color:var(--muted);font-size:.92rem}
+
+/* Formulario */
+form{display:grid;gap:16px}
+.photo{display:block;position:relative;border:1.5px dashed var(--line-2);border-radius:12px;background:var(--panel);cursor:pointer;overflow:hidden}
+.photo input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.photo .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:30px 16px;text-align:center;color:var(--muted);min-height:180px}
+.photo .empty strong{font-size:1.15rem;color:var(--fg)}
+.cam{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center}
+.photo img{display:block;width:100%;max-height:380px;object-fit:cover}
+.photo.has{border-style:solid}
+.retake{position:absolute;right:10px;bottom:10px;background:rgba(5,12,18,.78);color:#fff;font-size:.82rem;font-weight:600;padding:6px 12px;border-radius:20px;pointer-events:none}
+
+.ai{border:1px solid rgba(41,182,216,.45);background:var(--accent-soft);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.ai .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ai .h b{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.ai .conf{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.ai .learn{font-size:.72rem;font-weight:600;color:var(--green);background:var(--green-soft);border-radius:20px;padding:1px 9px}
+.ai .chips{display:flex;flex-wrap:wrap;gap:6px}
+.ai .chips span{font-size:.78rem;background:var(--panel);border:1px solid var(--line-2);border-radius:20px;padding:2px 10px}
+.ai p{margin:0;font-size:.9rem}
+.ai.off{border-color:rgba(217,169,58,.45);background:var(--gold-soft)}
+.ai.off .h b{color:var(--gold)}
+.spin{width:16px;height:16px;border:2.5px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:600;font-size:.88rem;padding:0;cursor:pointer;text-decoration:underline;justify-self:start}
+.sug{font-size:.64rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 5px;margin-left:6px;letter-spacing:.08em}
+.opt{font-weight:500;text-transform:none;letter-spacing:0;color:var(--dim);margin-left:6px}
+
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,legend{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0}
+input[type=text],input[type=date],input[type=password],select,textarea{width:100%;color:var(--fg);background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:11px 12px;min-height:46px}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+textarea{min-height:88px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1 1 auto;text-align:center;border:1px solid var(--line-2);background:var(--panel);border-radius:8px;padding:10px 12px;font-weight:600;font-size:.92rem;cursor:pointer;min-width:84px;user-select:none;color:var(--fg)}
+.seg input:checked+label{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.seg.risk label::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--c)}
+.seg.risk input:checked+label{background:var(--c);border-color:var(--c);color:#0b1520}
+.r-bajo{--c:var(--green)}.r-medio{--c:var(--gold)}.r-alto{--c:var(--orange)}.r-critico{--c:var(--red)}
+.btn{border:0;border-radius:8px;font-weight:700;font-size:.92rem;letter-spacing:.1em;text-transform:uppercase;padding:14px 18px;cursor:pointer;min-height:50px}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line-2)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:.75rem}
+.btn:disabled{opacity:.5;cursor:progress}
+.msg{font-size:.9rem;min-height:1.3em}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--green)}
+
+/* Registro */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;text-align:center}
+.kpi b{display:block;font-size:1.6rem;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi.k-ab b{color:var(--fg)}.kpi.k-crit b{color:var(--red)}.kpi.k-venc b{color:var(--gold)}.kpi.k-cer b{color:var(--green)}
+.kpi.k-crit{border-color:rgba(229,72,77,.35)}.kpi.k-cer{border-color:rgba(46,204,113,.3)}
+@media (max-width:460px){.summary{grid-template-columns:repeat(2,1fr)}}
+.filters{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.filters select,.filters input{min-height:40px;padding:8px 10px;font-size:.88rem;background:var(--panel-2)}
+@media (max-width:560px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:var(--muted);font-size:.85rem}
+.list{display:grid;gap:8px}
+.card{display:grid;grid-template-columns:4px auto 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;padding:0;width:100%}
+.card:hover{border-color:var(--line-2);background:var(--panel-2)}
+.card .stripe{background:var(--c)}
+.card .th{width:72px;height:100%;min-height:84px;object-fit:cover;display:block;background:var(--panel-2)}
+.card .body{padding:9px 12px;min-width:0;display:grid;gap:3px;grid-column:3}
+.card.nothumb .body{grid-column:2/4}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.code{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.eq{font-weight:700;color:var(--accent);font-size:.95rem}
+.desc{margin:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:.93rem}
+.meta{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.04em;border-radius:20px;padding:2px 9px;border:1px solid transparent}
+.pill.abierta{background:var(--red-soft);color:#ff8a8d;border-color:rgba(229,72,77,.35)}
+.pill.en_curso{background:var(--gold-soft);color:#f1c869;border-color:rgba(217,169,58,.35)}
+.pill.cerrada{background:var(--green-soft);color:#5fe09a;border-color:rgba(46,204,113,.35)}
+.pill.venc{background:var(--red);color:#fff}
+.pill.cola{background:var(--accent-soft);color:var(--accent);border-color:rgba(41,182,216,.4)}
+.pill.risk{background:var(--c);color:#0b1520}
+.emptystate{background:var(--panel);border:1px dashed var(--line-2);border-radius:12px;padding:26px 18px;text-align:center;color:var(--muted)}
+.emptystate strong{display:block;color:var(--fg);font-size:1.05rem;margin-bottom:4px}
+.sec{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:4px 0 8px;display:flex;justify-content:space-between;align-items:center}
+
+/* Detalle */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(3,8,12,.7);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--bg);border:1px solid var(--line);width:100%;max-width:820px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+@media (min-width:840px){.sheet{align-items:center}.panel{border-radius:16px}}
+.panel .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.panel h2{margin:0;font-size:1.25rem}
+.x{border:1px solid var(--line-2);background:var(--panel);color:var(--fg);border-radius:50%;width:40px;height:40px;font-size:1.3rem;cursor:pointer;flex:none}
+.panel img.ph{width:100%;border-radius:10px;max-height:55vh;object-fit:contain;background:var(--panel)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+dt{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .btn{flex:1 1 140px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.box.danger{background:var(--red-soft);border-color:rgba(229,72,77,.4)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="logo"><img src="logo.png" alt="Patagonia Resources"></span>
+      <div class="t"><h1>Observaciones de Seguridad</h1><small>Equipos de torre · Foto + IA</small></div>
+      <button class="net" id="net" type="button" title="Estado de conexión"><i></i><span id="net-t">En línea</span></button>
+    </div>
+    <div class="tabs" role="tablist" id="tabs" hidden>
+      <button class="tab" role="tab" id="t-nueva" aria-selected="true">Nueva</button>
+      <button class="tab" role="tab" id="t-reg" aria-selected="false">Registro<span class="cnt" id="cnt-open" hidden>0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="notice demo" id="demo" hidden>Modo demostración: datos e IA simulados. Para usarla de verdad, cargá la URL del servidor en <b>config.js</b>.</div>
+  <div class="notice warn pend" id="pend" hidden>
+    <span><b id="pend-n">0</b> <span id="pend-t">observaciones guardadas en el celular, se envían cuando haya señal.</span></span>
+    <button class="btn ghost sm" id="pend-send" type="button">Enviar ahora</button>
+  </div>
+
+  <section id="v-login">
+    <form class="login" id="lf" novalidate>
+      <span class="logo"><img src="logo.png" alt="Patagonia Resources"></span>
+      <h2>Observaciones de Seguridad</h2>
+      <p>Ingresá tu nombre y el PIN de cuadrilla que te dio tu supervisor.</p>
+      <div class="field"><label for="l-nombre">Tu nombre</label><input type="text" id="l-nombre" autocomplete="name" placeholder="Ej. Juan Pérez"></div>
+      <div class="field"><label for="l-pin">PIN de cuadrilla</label><input type="password" id="l-pin" inputmode="numeric" autocomplete="off"></div>
+      <button class="btn primary" type="submit" id="l-btn">Entrar</button>
+      <div class="msg" id="l-msg" role="status"></div>
+    </form>
+  </section>
+
+  <section id="v-nueva" hidden>
+    <form id="f" novalidate>
+      <label class="photo" id="photo-box">
+        <input type="file" id="foto" accept="image/*" capture="environment" aria-label="Sacar foto">
+        <div class="empty" id="photo-empty">
+          <span class="cam"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13.5" r="4"/></svg></span>
+          <strong>Sacar foto</strong>
+          <span>La IA la analiza y te sugiere la observación</span>
+        </div>
+        <img id="photo-img" alt="Foto de la observación" hidden>
+        <span class="retake" id="photo-retake" hidden>Cambiar foto</span>
+      </label>
+
+      <div class="ai" id="ai" hidden aria-live="polite"></div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="equipo">Equipo</label>
+          <select id="equipo"><option value="">Elegir…</option></select>
+          <input type="text" id="equipo-otro" placeholder="Nombre del equipo" hidden>
+        </div>
+        <div class="field">
+          <label for="pozo">Pozo / locación</label>
+          <input type="text" id="pozo" placeholder="Ej. AB-18" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="area">Área del equipo<span class="sug" id="sg-area" hidden>IA</span><span class="opt" data-opt hidden>(opcional sin señal)</span></label>
+        <select id="area"><option value="">Elegir…</option></select>
+      </div>
+
+      <fieldset class="field">
+        <legend>Tipo<span class="sug" id="sg-tipo" hidden>IA</span></legend>
+        <div class="seg">
+          <input type="radio" name="tipo" id="tp-cond" value="Condición insegura" checked><label for="tp-cond">Condición insegura</label>
+          <input type="radio" name="tipo" id="tp-acto" value="Acto inseguro"><label for="tp-acto">Acto inseguro</label>
+          <input type="radio" name="tipo" id="tp-buena" value="Buena práctica"><label for="tp-buena">Buena práctica</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Nivel de riesgo<span class="sug" id="sg-riesgo" hidden>IA</span></legend>
+        <div class="seg risk">
+          <input type="radio" name="riesgo" id="rk-bajo" value="bajo"><label for="rk-bajo" class="r-bajo">Bajo</label>
+          <input type="radio" name="riesgo" id="rk-medio" value="medio" checked><label for="rk-medio" class="r-medio">Medio</label>
+          <input type="radio" name="riesgo" id="rk-alto" value="alto"><label for="rk-alto" class="r-alto">Alto</label>
+          <input type="radio" name="riesgo" id="rk-critico" value="critico"><label for="rk-critico" class="r-critico">Crítico</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="descripcion">Qué se observó<span class="sug" id="sg-descripcion" hidden>IA</span><span class="opt" data-opt hidden>(opcional sin señal)</span></label>
+        <textarea id="descripcion" placeholder="Ej. Baranda de la plataforma de enganche sin traba de seguridad."></textarea>
+      </div>
+      <div class="field">
+        <label for="accion">Acción inmediata / correctiva<span class="sug" id="sg-accion" hidden>IA</span></label>
+        <textarea id="accion" placeholder="Ej. Se detuvo la tarea y se colocó la traba."></textarea>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="responsable">Responsable</label><input type="text" id="responsable" placeholder="Ej. Jefe de equipo" autocomplete="off"></div>
+        <div class="field"><label for="limite">Fecha límite</label><input type="date" id="limite"></div>
+      </div>
+      <button class="btn primary" type="submit" id="guardar">Registrar observación</button>
+      <div class="msg" id="fmsg" role="status"></div>
+    </form>
+  </section>
+
+  <section id="v-reg" hidden>
+    <div class="summary">
+      <div class="kpi k-ab"><b id="k-ab">–</b><span>Abiertas</span></div>
+      <div class="kpi k-crit"><b id="k-crit">–</b><span>Alto / crítico</span></div>
+      <div class="kpi k-venc"><b id="k-venc">–</b><span>Vencidas</span></div>
+      <div class="kpi k-cer"><b id="k-cer">–</b><span>Cerradas</span></div>
+    </div>
+    <div id="cola-box" hidden>
+      <div class="sec"><span>Pendientes de envío</span></div>
+      <div class="list" id="cola"></div>
+      <div style="height:14px"></div>
+    </div>
+    <div class="filters">
+      <select id="fl-equipo" aria-label="Filtrar por equipo"><option value="">Equipo: Todos</option></select>
+      <select id="fl-estado" aria-label="Filtrar por estado">
+        <option value="pend">Estado: Pendientes</option><option value="">Estado: Todas</option>
+        <option value="abierta">Abiertas</option><option value="en_curso">En curso</option><option value="cerrada">Cerradas</option>
+      </select>
+      <input type="text" class="q" id="fl-q" placeholder="Buscar pozo, texto, responsable…" aria-label="Buscar">
+    </div>
+    <div class="toolbar"><span id="showing"></span><button class="btn ghost sm" id="refresh" type="button">Actualizar</button></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="d-title"></div></div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+var RIESGO={bajo:"Bajo",medio:"Medio",alto:"Alto",critico:"Crítico"};
+var RORD={critico:0,alto:1,medio:2,bajo:3};
+var ESTADO={abierta:"Abierta",en_curso:"En curso",cerrada:"Cerrada"};
+var API=((window.OBS_CONFIG||{}).API_URL||"").trim();
+var DEMO=!API;
+var S={pin:"",nombre:"",supPin:"",ia:false,cfg:null,rows:[],cola:[],foto:null,iaSug:null,touched:{},openCod:null,mode:"ver",seq:0,online:navigator.onLine,syncing:false,forceOff:false};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function fmtD(s){return s?String(s).split("-").reverse().join("/"):""}
+function fmtTs(t){var d=new Date(t);return d.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}
+function vencida(r){return r.estado!=="cerrada"&&r.limite&&r.limite<today()}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return ""}}
+function uid(){try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2)}}
+function errMsg(e){return (e&&e.message?e.message:String(e))}
+
+/* ================= Conexión con el servidor ================= */
+function SinSenal(m){this.message=m||"Sin señal";this.sinSenal=true}
+function api(accion,datos,ms){
+  datos=datos||{};datos.accion=accion;
+  if(S.forceOff||!navigator.onLine)return Promise.reject(new SinSenal());
+  if(DEMO)return new Promise(function(res,rej){setTimeout(function(){try{res(MOCK[accion](datos))}catch(e){rej(e)}},accion==="analizar"?1300:accion==="guardar"?700:300)});
+  var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},ms||30000);
+  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(datos),signal:ctl.signal,redirect:"follow"})
+    .then(function(r){return r.json()},function(){throw new SinSenal()})
+    .then(function(j){clearTimeout(t);setNet(true);if(!j.ok)throw new Error(j.error||"Error del servidor.");return j.data},
+          function(e){clearTimeout(t);if(e&&e.sinSenal){setNet(false)}throw e});
+}
+function setNet(on){S.online=on;$("net").classList.toggle("off",!on);$("net-t").textContent=on?"En línea":"Sin señal";document.querySelectorAll("[data-opt]").forEach(function(x){x.hidden=on})}
+window.addEventListener("online",function(){setNet(true);sync()});
+window.addEventListener("offline",function(){setNet(false)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.pin)sync()});
+$("net").onclick=function(){if(S.pin)sync(true)};
+
+/* ================= Cola en el celular (IndexedDB) ================= */
+var dbP=null;
+function db(){if(!dbP)dbP=new Promise(function(res,rej){var r=indexedDB.open("obs-pr",1);r.onupgradeneeded=function(){r.result.createObjectStore("cola",{keyPath:"uid"})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});return dbP}
+function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction("cola",mode),st=t.objectStore("cola"),out=fn(st);t.oncomplete=function(){res(out&&out.result!==undefined?out.result:out)};t.onerror=function(){rej(t.error)}})})}
+function colaTodas(){return tx("readonly",function(st){return st.getAll()}).then(function(a){return (a||[]).sort(function(x,y){return x.creadaTs-y.creadaTs})})}
+function colaPut(o){return tx("readwrite",function(st){st.put(o)})}
+function colaDel(id){return tx("readwrite",function(st){st.delete(id)})}
+
+function refrescarCola(){
+  return colaTodas().then(function(a){S.cola=a;var n=a.length;
+    $("pend").hidden=!n;$("pend-n").textContent=n;
+    $("pend-t").textContent=(n===1?"observación guardada":"observaciones guardadas")+" en el celular"+(S.syncing?", enviando…":", se envían cuando haya señal.");
+    var err=a.filter(function(x){return x.error})[0];if(err&&!S.syncing)$("pend-t").textContent+=" Último error: "+err.error;
+    renderCola();render();
+  }).catch(function(){});
+}
+function sync(manual){
+  if(S.syncing||!S.pin)return Promise.resolve();
+  S.syncing=true;
+  return colaTodas().then(function(a){
+    if(!a.length){S.syncing=false;return}
+    refrescarCola();
+    var enviadas=0;
+    return a.reduce(function(p,o){return p.then(function(seguir){
+      if(seguir===false)return false;
+      return api("guardar",{pin:S.pin,datos:o.datos},120000).then(function(r){enviadas++;return colaDel(o.uid)})
+        .catch(function(e){if(e&&e.sinSenal)return false;o.error=errMsg(e);o.intentos=(o.intentos||0)+1;return colaPut(o)});
+    })},Promise.resolve(true)).then(function(){S.syncing=false;if(enviadas){cargar(true);if(manual||enviadas)toast(enviadas+(enviadas===1?" observación enviada.":" observaciones enviadas."))}else if(manual&&!S.online)toast("Sigue sin señal. Se envían solas cuando vuelva.")});
+  }).then(function(){S.syncing=false;return refrescarCola()},function(){S.syncing=false;return refrescarCola()});
+}
+setInterval(function(){if(S.pin&&S.cola.length)sync()},30000);
+function toast(t){var m=$("fmsg");if(!$("v-nueva").hidden){m.textContent=t;m.className="msg ok"}else{$("showing").textContent=t}}
+
+/* ================= Ingreso ================= */
+$("l-nombre").value=ls("obs-nombre");$("l-pin").value=ls("obs-pin");
+$("lf").addEventListener("submit",function(e){e.preventDefault();entrar()});
+function entrar(){
+  var pin=$("l-pin").value.trim(),nombre=$("l-nombre").value.trim();
+  if(!nombre){lmsg("Escribí tu nombre.",true);return}
+  if(!pin){lmsg("Escribí el PIN.",true);return}
+  $("l-btn").disabled=true;lmsg("Verificando…");
+  api("iniciar",{pin:pin},15000).then(function(cfg){
+    ls("obs-cfg",JSON.stringify(cfg));ls("obs-pin",pin);ls("obs-nombre",nombre);listo(pin,nombre,cfg);
+  }).catch(function(e){
+    var cfg=null;try{cfg=JSON.parse(ls("obs-cfg")||"null")}catch(x){}
+    if(e&&e.sinSenal&&cfg&&pin===ls("obs-pin")){ls("obs-nombre",nombre);listo(pin,nombre,cfg)}
+    else if(e&&e.sinSenal)lmsg("Sin señal. La primera vez hay que entrar con señal; después funciona sin conexión.",true);
+    else lmsg(errMsg(e),true);
+  }).then(function(){$("l-btn").disabled=false});
+}
+function lmsg(t,err){$("l-msg").textContent=t;$("l-msg").className="msg"+(err?" err":"")}
+function listo(pin,nombre,cfg){
+  S.pin=pin;S.nombre=nombre;S.ia=cfg.ia;S.cfg=cfg;
+  fill($("equipo"),cfg.equipos,true);fill($("area"),cfg.areas,false);
+  var eq=ls("obs-equipo");if(eq)$("equipo").value=eq;
+  $("v-login").hidden=true;$("tabs").hidden=false;
+  show(ls("obs-tab")==="reg"?"reg":"nueva");
+  try{var c=JSON.parse(ls("obs-lista")||"null");if(c){S.rows=c.rows;S.listaTs=c.ts}}catch(e){}
+  refrescarCola();cargar(true);sync();
+}
+function fill(sel,list,otro){sel.innerHTML='<option value="">Elegir…</option>'+list.map(function(x){return "<option>"+esc(x)+"</option>"}).join("")+(otro?'<option value="__otro">Otro…</option>':"")}
+function show(tab){var n=tab==="nueva";$("t-nueva").setAttribute("aria-selected",n);$("t-reg").setAttribute("aria-selected",!n);$("v-nueva").hidden=!n;$("v-reg").hidden=n;ls("obs-tab",tab)}
+$("t-nueva").onclick=function(){show("nueva")};$("t-reg").onclick=function(){show("reg");cargar()};
+
+/* ================= Foto + IA ================= */
+function comprimir(file,max,q){return new Promise(function(res,rej){
+  var u=URL.createObjectURL(file),i=new Image();
+  i.onload=function(){var k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));var c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q))};
+  i.onerror=function(){URL.revokeObjectURL(u);rej(new Error("No se pudo leer la imagen."))};i.src=u;
+})}
+$("foto").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  comprimir(f,1280,.8).then(function(url){
+    S.foto=url.split(",")[1];$("photo-img").src=url;$("photo-img").hidden=false;$("photo-empty").hidden=true;$("photo-retake").hidden=false;$("photo-box").classList.add("has");
+    msg("");analizar();
+  }).catch(function(err){msg(errMsg(err),true)});
+});
+$("equipo").addEventListener("change",function(){var o=$("equipo").value==="__otro";$("equipo-otro").hidden=!o;if(o)$("equipo-otro").focus();else ls("obs-equipo",$("equipo").value)});
+["area","descripcion","accion"].forEach(function(id){["input","change"].forEach(function(ev){$(id).addEventListener(ev,function(){S.touched[id]=true;$("sg-"+id).hidden=true})})});
+document.querySelectorAll('input[name=tipo]').forEach(function(r){r.addEventListener("change",function(){S.touched.tipo=true;$("sg-tipo").hidden=true})});
+document.querySelectorAll('input[name=riesgo]').forEach(function(r){r.addEventListener("change",function(){S.touched.riesgo=true;$("sg-riesgo").hidden=true})});
+
+function aiOffline(box){
+  box.className="ai off";
+  box.innerHTML='<div class="h"><b>Sin señal</b></div><p>Registrala igual: queda guardada en el celular. Cuando vuelva la señal se envía y la IA completa lo que dejes vacío (área, qué se observó, acción).</p>';
+}
+function analizar(){
+  var seq=++S.seq,box=$("ai");box.hidden=false;box.className="ai";
+  if(!S.ia){box.hidden=true;return}
+  if(S.forceOff||!navigator.onLine){aiOffline(box);setNet(false);return}
+  box.innerHTML='<div class="h"><span class="spin" aria-hidden="true"></span><b>Analizando la foto…</b></div><p>Podés ir completando el equipo y el pozo.</p>';
+  var ctx=[$("equipo").value,$("pozo").value,S.touched.descripcion?$("descripcion").value:""].filter(Boolean).join(" · ");
+  setTimeout(function(){if(seq!==S.seq)return;S.seq++;box.innerHTML='<div class="h"><b>La IA está tardando demasiado</b></div><p>Completá a mano y registrá, o probá de nuevo.</p><button type="button" class="linkbtn" id="reanalizar">Reintentar</button>';$("reanalizar").onclick=analizar},60000);
+  api("analizar",{pin:S.pin,foto:S.foto,mime:"image/jpeg",contexto:ctx},55000).then(function(s){
+    if(seq!==S.seq)return;S.iaSug=s;
+    if(!S.touched.area){$("area").value=s.area;$("sg-area").hidden=false}
+    if(!S.touched.tipo){document.querySelectorAll('input[name=tipo]').forEach(function(r){r.checked=r.value===s.tipo});$("sg-tipo").hidden=false}
+    if(!S.touched.riesgo){$("rk-"+s.riesgo).checked=true;$("sg-riesgo").hidden=false}
+    if(!S.touched.descripcion){$("descripcion").value=s.descripcion;$("sg-descripcion").hidden=false}
+    if(!S.touched.accion){$("accion").value=s.accion;$("sg-accion").hidden=false}
+    box.innerHTML='<div class="h"><b>Sugerencia de la IA</b><span class="conf">confianza '+Math.round(s.confianza*100)+'%</span>'+(s.aprendio?'<span class="learn">Aprende del historial del equipo</span>':'')+'</div>'+
+      (s.peligros&&s.peligros.length?'<div class="chips">'+s.peligros.map(function(p){return "<span>"+esc(p)+"</span>"}).join("")+"</div>":"")+
+      '<p>Completé los campos marcados con <span class="sug" style="margin:0">IA</span>. Revisalos y corregí lo que haga falta: tus correcciones le enseñan a la IA.</p><button type="button" class="linkbtn" id="reanalizar">Volver a analizar con lo que escribí</button>';
+    $("reanalizar").onclick=function(){S.touched={descripcion:true};analizar()};
+  }).catch(function(e){
+    if(seq!==S.seq)return;
+    if(e&&e.sinSenal){aiOffline(box);return}
+    box.className="ai off";
+    box.innerHTML='<div class="h"><b>IA no disponible</b></div><p>'+esc(errMsg(e))+'</p><button type="button" class="linkbtn" id="reanalizar">Reintentar</button>';
+    $("reanalizar").onclick=analizar;
+  });
+}
+
+/* ================= Registrar ================= */
+function msg(t,cls){$("fmsg").textContent=t;$("fmsg").className="msg"+(cls===true?" err":cls?" "+cls:"")}
+function resetForm(){
+  var keep={equipo:$("equipo").value,pozo:$("pozo").value,otro:$("equipo-otro").value};
+  $("f").reset();S.foto=null;S.iaSug=null;S.touched={};S.seq++;
+  $("equipo").value=keep.equipo;$("pozo").value=keep.pozo;$("equipo-otro").value=keep.otro;$("equipo-otro").hidden=keep.equipo!=="__otro";
+  $("photo-img").hidden=true;$("photo-img").removeAttribute("src");$("photo-empty").hidden=false;$("photo-retake").hidden=true;$("photo-box").classList.remove("has");$("ai").hidden=true;
+  ["area","tipo","riesgo","descripcion","accion"].forEach(function(k){$("sg-"+k).hidden=true});
+}
+$("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var offline=S.forceOff||!navigator.onLine||!S.online;
+  var equipo=$("equipo").value==="__otro"?$("equipo-otro").value.trim():$("equipo").value;
+  if(!S.foto)return msg("Falta la foto: tocá el recuadro de arriba.",true);
+  if(!equipo){$("equipo").focus();return msg("Elegí el equipo.",true)}
+  if(!offline&&!$("area").value){$("area").focus();return msg("Elegí el área del equipo.",true)}
+  if(!offline&&!$("descripcion").value.trim()){$("descripcion").focus();return msg("Describí qué se observó.",true)}
+  var o={uid:uid(),creadaTs:Date.now(),intentos:0,error:"",datos:{
+    uid:null,creada:new Date().toISOString(),offline:offline||!S.iaSug,foto:S.foto,mime:"image/jpeg",equipo:equipo,pozo:$("pozo").value.trim(),area:$("area").value,
+    tipo:document.querySelector('input[name=tipo]:checked').value,riesgo:document.querySelector('input[name=riesgo]:checked').value,
+    descripcion:$("descripcion").value.trim(),accion:$("accion").value.trim(),responsable:$("responsable").value.trim(),
+    limite:$("limite").value,observador:S.nombre,ia:S.iaSug}};
+  o.datos.uid=o.uid;
+  $("guardar").disabled=true;
+  // Primero se guarda en el celular (así nunca se pierde), después se intenta enviar.
+  colaPut(o).then(function(){
+    resetForm();window.scrollTo(0,0);
+    if(offline){msg("Guardada en el celular. Se envía sola cuando vuelva la señal.","ok");refrescarCola();return}
+    msg("Enviando…");
+    return sync().then(function(){
+      var sigue=S.cola.some(function(x){return x.uid===o.uid});
+      msg(sigue?"Guardada en el celular. Se envía sola cuando vuelva la señal.":"Registrada. Podés cargar la siguiente.","ok");
+    });
+  }).catch(function(err){msg("No se pudo guardar en el celular: "+errMsg(err),true)})
+    .then(function(){$("guardar").disabled=false});
+});
+$("pend-send").onclick=function(){sync(true)};
+
+/* ================= Registro ================= */
+function cargar(silencioso){
+  if(!silencioso)$("showing").textContent="Cargando…";
+  return api("listar",{pin:S.pin},30000).then(function(rows){
+    S.rows=rows;S.listaTs=Date.now();ls("obs-lista",JSON.stringify({ts:S.listaTs,rows:rows}));render();if(S.openCod)detalle();
+  }).catch(function(e){render();if(e&&e.sinSenal){$("showing").textContent=S.listaTs?"Sin señal · datos del "+fmtTs(S.listaTs):"Sin señal"}else $("showing").textContent=errMsg(e)});
+}
+$("refresh").onclick=function(){cargar();sync()};
+function filtrados(){
+  var eq=$("fl-equipo").value,st=$("fl-estado").value,q=$("fl-q").value.trim().toLowerCase();
+  return S.rows.filter(function(r){return (!eq||r.equipo===eq)&&(!st||(st==="pend"?r.estado!=="cerrada":r.estado===st))&&
+    (!q||[r.codigo,r.equipo,r.pozo,r.area,r.descripcion,r.accion,r.responsable,r.tipo,r.observador].join(" ").toLowerCase().indexOf(q)>=0)});
+}
+function render(){
+  var ab=S.rows.filter(function(r){return r.estado!=="cerrada"});
+  $("k-ab").textContent=ab.length;$("k-crit").textContent=ab.filter(function(r){return r.riesgo==="alto"||r.riesgo==="critico"}).length;
+  $("k-venc").textContent=ab.filter(vencida).length;$("k-cer").textContent=S.rows.length-ab.length;
+  var nc=ab.filter(function(r){return r.riesgo==="alto"||r.riesgo==="critico"}).length;$("cnt-open").textContent=nc;$("cnt-open").hidden=!nc;
+  var sel=$("fl-equipo"),cur=sel.value,eqs=[];S.rows.forEach(function(r){if(r.equipo&&eqs.indexOf(r.equipo)<0)eqs.push(r.equipo)});
+  sel.innerHTML='<option value="">Equipo: Todos</option>'+eqs.map(function(e){return "<option"+(e===cur?" selected":"")+">"+esc(e)+"</option>"}).join("");
+  var rows=filtrados().sort(function(a,b){return (a.estado==="cerrada")-(b.estado==="cerrada")||(RORD[a.riesgo]-RORD[b.riesgo])});
+  if(S.online||!S.listaTs)$("showing").textContent=S.rows.length?rows.length+" de "+S.rows.length+" observaciones":"";
+  var L=$("list");
+  if(!S.rows.length){L.innerHTML='<div class="emptystate"><strong>Sin observaciones todavía</strong>Las que se registren en la pestaña Nueva aparecen acá, ordenadas por riesgo.</div>';return}
+  if(!rows.length){L.innerHTML='<div class="emptystate"><strong>Nada con estos filtros</strong>Cambiá el equipo, el estado o la búsqueda.</div>';return}
+  L.innerHTML=rows.map(function(r){return '<button class="card nothumb" type="button" data-c="'+esc(r.codigo)+'"><span class="stripe r-'+esc(r.riesgo)+'"></span><span class="body">'+
+    '<span class="top"><span class="eq">'+esc(r.equipo)+'</span><span class="pill '+esc(r.estado)+'">'+(ESTADO[r.estado]||esc(r.estado))+'</span><span class="pill risk r-'+esc(r.riesgo)+'">'+esc(RIESGO[r.riesgo]||r.riesgo)+'</span>'+(vencida(r)?'<span class="pill venc">Vencida</span>':"")+'<span class="code">'+esc(r.codigo)+'</span></span>'+
+    '<p class="desc">'+esc(r.descripcion)+'</p><span class="meta">'+esc(r.area)+(r.pozo?" · "+esc(r.pozo):"")+' · '+esc(r.fecha)+(r.observador?" · "+esc(r.observador):"")+'</span></span></button>'}).join("");
+}
+function renderCola(){
+  $("cola-box").hidden=!S.cola.length;
+  $("cola").innerHTML=S.cola.map(function(o){var d=o.datos;return '<div class="card" style="cursor:default"><span class="stripe" style="background:var(--accent)"></span><img class="th" alt="" src="data:image/jpeg;base64,'+d.foto+'"><span class="body">'+
+    '<span class="top"><span class="eq">'+esc(d.equipo)+'</span><span class="pill cola">'+(S.syncing?"Enviando…":"Pendiente de envío")+'</span></span>'+
+    '<p class="desc">'+esc(d.descripcion||"La IA la va a completar al enviarla")+'</p><span class="meta">'+fmtTs(o.creadaTs)+(d.pozo?" · "+esc(d.pozo):"")+(o.error?' · <span style="color:var(--red)">'+esc(o.error)+'</span>':"")+'</span></span></div>'}).join("");
+}
+$("list").addEventListener("click",function(e){var c=e.target.closest(".card");if(c&&c.dataset.c){S.openCod=c.dataset.c;S.mode="ver";$("sheet").hidden=false;detalle()}});
+["fl-equipo","fl-estado"].forEach(function(id){$(id).addEventListener("change",render)});$("fl-q").addEventListener("input",render);
+
+/* ================= Detalle: estado, editar, borrar ================= */
+function cerrarDet(){S.openCod=null;S.mode="ver";$("sheet").hidden=true}
+$("sheet").addEventListener("click",function(e){if(e.target.id==="sheet")cerrarDet()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("sheet").hidden)cerrarDet()});
+function detalle(){if(S.mode==="editar")detalleEditar();else detalleVer()}
+function dmsg(t,err){var m=$("d-msg");if(m){m.textContent=t;m.className="msg"+(err?" err":"")}}
+function supPin(){var v=($("d-sup")?$("d-sup").value:S.supPin).trim();if(!v){dmsg("Ingresá el PIN de supervisor.",true);if($("d-sup"))$("d-sup").focus()}return v}
+function bloquear(b){$("panel").querySelectorAll("button").forEach(function(x){x.disabled=b})}
+function falla(e){dmsg(e&&e.sinSenal?"Sin señal: esta acción necesita conexión.":errMsg(e),true);bloquear(false)}
+function opts(list,cur){if(cur&&list.indexOf(cur)<0)list=list.concat([cur]);return list.map(function(x){return "<option"+(x===cur?" selected":"")+">"+esc(x)+"</option>"}).join("")}
+function supBox(){return '<div class="field"><label for="d-sup">PIN de supervisor</label><input type="password" id="d-sup" inputmode="numeric" autocomplete="off" value="'+esc(S.supPin)+'"></div>'}
+function detalleVer(){
+  var r=S.rows.filter(function(x){return x.codigo===S.openCod})[0];if(!r)return cerrarDet();
+  $("panel").innerHTML='<div class="head"><div><span class="code">'+esc(r.codigo)+'</span><h2 id="d-title">'+esc(r.equipo)+' · '+esc(r.tipo)+'</h2>'+
+    '<div class="top" style="margin-top:6px"><span class="pill '+esc(r.estado)+'">'+ESTADO[r.estado]+'</span><span class="pill risk r-'+esc(r.riesgo)+'">'+esc(RIESGO[r.riesgo])+'</span>'+(vencida(r)?'<span class="pill venc">Vencida</span>':"")+(r.sinSenal?'<span class="pill cola">Cargada sin señal</span>':"")+'</div></div>'+
+    '<button class="x" type="button" id="d-x" aria-label="Cerrar">×</button></div>'+
+    '<dl><dt>Observado</dt><dd>'+esc(r.descripcion)+'</dd>'+(r.accion?'<dt>Acción</dt><dd>'+esc(r.accion)+'</dd>':"")+
+    '<dt>Área</dt><dd>'+esc(r.area)+'</dd>'+(r.pozo?'<dt>Pozo</dt><dd>'+esc(r.pozo)+'</dd>':"")+
+    '<dt>Responsable</dt><dd>'+esc(r.responsable||"Sin asignar")+'</dd><dt>Fecha límite</dt><dd>'+esc(fmtD(r.limite)||"Sin fecha")+'</dd>'+
+    '<dt>Registrada</dt><dd>'+esc(r.fecha)+(r.observador?" · "+esc(r.observador):"")+'</dd>'+
+    (r.editadoPor?'<dt>Editada</dt><dd>'+esc(r.fechaEdicion)+' · '+esc(r.editadoPor)+'</dd>':"")+
+    (r.estado==="cerrada"?'<dt>Cierre</dt><dd>'+esc(r.fechaCierre)+(r.cierre?"\n"+esc(r.cierre):"")+'</dd>':"")+'</dl>'+
+    '<div class="box">'+supBox()+
+    (r.estado!=="cerrada"?'<div class="field"><label for="d-com">Comentario de cierre</label><textarea id="d-com" placeholder="Qué se hizo para corregirla"></textarea></div><div class="actions">'+(r.estado==="abierta"?'<button class="btn ghost" type="button" data-st="en_curso">Pasar a En curso</button>':"")+'<button class="btn primary" type="button" data-st="cerrada">Cerrar observación</button></div>'
+      :'<div class="actions"><button class="btn ghost" type="button" data-st="abierta">Reabrir</button></div>')+
+    '<div class="actions"><button class="btn ghost" type="button" id="d-edit">Editar</button><button class="btn ghost" type="button" id="d-del" style="color:var(--red);border-color:rgba(229,72,77,.45)">Eliminar</button></div>'+
+    (S.mode==="borrar"?'<div class="box danger"><b>¿Eliminar '+esc(r.codigo)+'?</b><span>Se borra la fila de la planilla y la foto va a la papelera de Drive (se puede recuperar durante 30 días).</span><div class="actions"><button class="btn ghost" type="button" id="d-del-no">Cancelar</button><button class="btn danger" type="button" id="d-del-ok">Sí, eliminar</button></div></div>':"")+
+    '<div class="msg" id="d-msg" role="status"></div></div>';
+  $("d-x").onclick=cerrarDet;
+  $("d-edit").onclick=function(){S.supPin=$("d-sup").value.trim();S.mode="editar";detalle()};
+  $("d-del").onclick=function(){S.supPin=$("d-sup").value.trim();S.mode="borrar";detalle()};
+  if($("d-del-no"))$("d-del-no").onclick=function(){S.mode="ver";detalle()};
+  if($("d-del-ok"))$("d-del-ok").onclick=function(){var sup=supPin();if(!sup)return;bloquear(true);dmsg("Eliminando…");
+    api("borrar",{pinSup:sup,codigo:r.codigo}).then(function(){S.supPin=sup;cerrarDet();cargar()}).catch(falla)};
+  $("panel").querySelectorAll("[data-st]").forEach(function(b){b.onclick=function(){var sup=supPin();if(!sup)return;bloquear(true);dmsg("Guardando…");
+    api("estado",{pinSup:sup,codigo:r.codigo,estado:b.dataset.st,comentario:$("d-com")?$("d-com").value.trim():"",quien:S.nombre}).then(function(){S.supPin=sup;cargar()}).catch(falla)}});
+}
+function detalleEditar(){
+  var r=S.rows.filter(function(x){return x.codigo===S.openCod})[0];if(!r)return cerrarDet();
+  var cfg=S.cfg||{equipos:[],areas:[]};
+  $("panel").innerHTML='<div class="head"><div><span class="code">'+esc(r.codigo)+'</span><h2 id="d-title">Editar observación</h2></div><button class="x" type="button" id="d-x" aria-label="Cerrar">×</button></div>'+
+    '<div class="grid2"><div class="field"><label for="e-equipo">Equipo</label><select id="e-equipo">'+opts(cfg.equipos.slice(),r.equipo)+'</select></div>'+
+    '<div class="field"><label for="e-pozo">Pozo / locación</label><input type="text" id="e-pozo" value="'+esc(r.pozo)+'"></div></div>'+
+    '<div class="field"><label for="e-area">Área del equipo</label><select id="e-area">'+opts(cfg.areas.slice(),r.area)+'</select></div>'+
+    '<div class="grid2"><div class="field"><label for="e-tipo">Tipo</label><select id="e-tipo">'+opts(["Condición insegura","Acto inseguro","Buena práctica"],r.tipo)+'</select></div>'+
+    '<div class="field"><label for="e-riesgo">Riesgo</label><select id="e-riesgo">'+["bajo","medio","alto","critico"].map(function(k){return '<option value="'+k+'"'+(k===r.riesgo?" selected":"")+'>'+RIESGO[k]+'</option>'}).join("")+'</select></div></div>'+
+    '<div class="field"><label for="e-desc">Qué se observó</label><textarea id="e-desc">'+esc(r.descripcion)+'</textarea></div>'+
+    '<div class="field"><label for="e-accion">Acción inmediata / correctiva</label><textarea id="e-accion">'+esc(r.accion)+'</textarea></div>'+
+    '<div class="grid2"><div class="field"><label for="e-resp">Responsable</label><input type="text" id="e-resp" value="'+esc(r.responsable)+'"></div>'+
+    '<div class="field"><label for="e-limite">Fecha límite</label><input type="date" id="e-limite" value="'+esc(r.limite)+'"></div></div>'+
+    '<div class="box">'+supBox()+'<div class="actions"><button class="btn ghost" type="button" id="e-cancel">Cancelar</button><button class="btn primary" type="button" id="e-save">Guardar cambios</button></div><div class="msg" id="d-msg" role="status"></div></div>';
+  $("d-x").onclick=cerrarDet;
+  $("e-cancel").onclick=function(){S.mode="ver";detalle()};
+  $("e-save").onclick=function(){
+    var sup=supPin();if(!sup)return;
+    var d={equipo:$("e-equipo").value,pozo:$("e-pozo").value.trim(),area:$("e-area").value,tipo:$("e-tipo").value,riesgo:$("e-riesgo").value,
+      descripcion:$("e-desc").value.trim(),accion:$("e-accion").value.trim(),responsable:$("e-resp").value.trim(),limite:$("e-limite").value};
+    if(!d.descripcion){$("e-desc").focus();return dmsg("La descripción no puede quedar vacía.",true)}
+    bloquear(true);dmsg("Guardando…");
+    api("editar",{pinSup:sup,codigo:r.codigo,datos:d,quien:S.nombre}).then(function(){S.supPin=sup;S.mode="ver";cargar()}).catch(falla);
+  };
+}
+
+/* ================= Demostración (sin servidor) ================= */
+var MOCK={
+  _rows:[
+    {codigo:"OBS-261125-091204-31",fecha:"25/11/26 09:12",equipo:"CP-206",pozo:"AB-18",area:"Mástil / plataforma de enganche",tipo:"Condición insegura",riesgo:"alto",descripcion:"Ejemplo: baranda de la plataforma de enganche sin pasador de traba.",accion:"Ejemplo: colocar pasador y verificar las demás barandas.",responsable:"Jefe de equipo",limite:"2026-11-24",estado:"abierta",observador:"Demo",cierre:"",fechaCierre:""},
+    {codigo:"OBS-261124-153010-77",fecha:"24/11/26 15:30",equipo:"SAI-252",pozo:"AB-23",area:"Piso de trabajo / boca de pozo",tipo:"Acto inseguro",riesgo:"medio",descripcion:"Ejemplo: operario sin anteojos de seguridad durante la conexión de barras.",accion:"Ejemplo: charla de 5 minutos sobre EPP.",responsable:"Encargado de turno",limite:"",estado:"cerrada",observador:"Demo",cierre:"Se entregaron anteojos y se dio la charla.",fechaCierre:"24/11/26 16:05"}
+  ],
+  iniciar:function(d){if(!d.pin)throw new Error("PIN incorrecto.");return {equipos:["CP-206","CP-109","CP-207","SAI-252"],areas:["Piso de trabajo / boca de pozo","Mástil / plataforma de enganche","Subestructura","BOP / control de pozo","Bombas y piletas","Generación / tableros eléctricos","Izaje / cables / aparejo","Planchada / locación","Almacenamiento de químicos / combustibles","Vehículos / tránsito","Trailers / campamento","Otra"],ia:true}},
+  analizar:function(){return {tipo:"Condición insegura",area:"Izaje / cables / aparejo",riesgo:"alto",descripcion:"(Simulado) Cable de aparejo con alambres cortados visibles cerca del guardacabo.",accion:"(Simulado) Sacar de servicio el cable y reemplazarlo; inspeccionar el resto del aparejo.",peligros:["Rotura de cable","Caída de carga"],confianza:0.78,aprendio:true}},
+  guardar:function(r){var d=r.datos;if(MOCK._rows.some(function(x){return x.uid===d.uid}))return {duplicada:true};var c="OBS-DEMO-"+Date.now().toString().slice(-6);
+    MOCK._rows.unshift({uid:d.uid,codigo:c,fecha:fmtTs(Date.parse(d.creada)),equipo:d.equipo,pozo:d.pozo,area:d.area||"Izaje / cables / aparejo",tipo:d.tipo,riesgo:d.riesgo,descripcion:d.descripcion||"(Simulado) Completado por IA al sincronizar.",accion:d.accion,responsable:d.responsable,limite:d.limite,estado:"abierta",observador:d.observador,cierre:"",fechaCierre:"",sinSenal:d.offline});return {codigo:c}},
+  listar:function(){return JSON.parse(JSON.stringify(MOCK._rows))},
+  estado:function(d){if(!d.pinSup)throw new Error("PIN de supervisor incorrecto.");MOCK._rows.forEach(function(r){if(r.codigo===d.codigo){r.estado=d.estado;r.cierre=d.comentario||"";r.fechaCierre=d.estado==="cerrada"?"ahora":""}});return true},
+  editar:function(d){if(!d.pinSup)throw new Error("PIN de supervisor incorrecto.");MOCK._rows.forEach(function(r){if(r.codigo===d.codigo){for(var k in d.datos)r[k]=d.datos[k];r.editadoPor=d.quien;r.fechaEdicion="ahora"}});return true},
+  borrar:function(d){if(!d.pinSup)throw new Error("PIN de supervisor incorrecto.");MOCK._rows=MOCK._rows.filter(function(r){return r.codigo!==d.codigo});return true}
+};
+
+/* ================= Arranque ================= */
+if(DEMO)$("demo").hidden=false;
+setNet(navigator.onLine);
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){})}
+if(ls("obs-pin")&&ls("obs-nombre"))entrar();
+</script>
+</body>
+</html>
