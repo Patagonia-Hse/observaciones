@@ -1,7 +1,7 @@
 {
-  "name": "Observaciones de Seguridad · Patagonia Resources",
-  "short_name": "Observaciones",
-  "description": "Registro de observaciones de seguridad con foto e IA, funciona sin señal.",
+  "name": "TAR · Tarjeta de Alerta Rápida",
+  "short_name": "TAR",
+  "description": "Tarjeta de Alerta Rápida: registro de observaciones de seguridad con foto e IA, funciona sin señal.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

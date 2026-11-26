@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Observaciones de Seguridad · Patagonia Resources</title>
+<title>TAR · Tarjeta de Alerta Rápida · Patagonia Resources</title>
 <meta name="theme-color" content="#0d1b27">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Observaciones">
+<meta name="apple-mobile-web-app-title" content="TAR">
 <style>
 /* Estilo del Panel de Pozos de Patagonia Resources: azul petróleo oscuro, celeste de acento, verde/rojo de estado. Tema único oscuro. */
 :root{
@@ -86,6 +86,12 @@ form{display:grid;gap:16px}
 .ai .chips{display:flex;flex-wrap:wrap;gap:6px}
 .ai .chips span{font-size:.78rem;background:var(--panel);border:1px solid var(--line-2);border-radius:20px;padding:2px 10px}
 .ai p{margin:0;font-size:.9rem}
+.fb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(41,182,216,.25);padding-top:10px;margin-top:2px}
+.fb>span{font-size:.85rem;font-weight:600;margin-right:4px}
+.fb button{border:1px solid var(--line-2);background:var(--panel);color:var(--fg);border-radius:20px;padding:7px 14px;font-size:.85rem;font-weight:600;cursor:pointer}
+.fb button[aria-pressed="true"][data-fb="si"]{background:var(--green);border-color:var(--green);color:#0b1520}
+.fb button[aria-pressed="true"][data-fb="no"]{background:var(--gold);border-color:var(--gold);color:#0b1520}
+#fb-box{border:1px solid rgba(217,169,58,.45);background:var(--gold-soft);border-radius:10px;padding:12px}
 .ai.off{border-color:rgba(217,169,58,.45);background:var(--gold-soft)}
 .ai.off .h b{color:var(--gold)}
 .spin{width:16px;height:16px;border:2.5px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;flex:none}
@@ -178,7 +184,7 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
   <div class="wrap">
     <div class="brand">
       <span class="logo"><img src="logo.png" alt="Patagonia Resources"></span>
-      <div class="t"><h1>Observaciones de Seguridad</h1><small>Equipos de torre · Foto + IA</small></div>
+      <div class="t"><h1>TAR</h1><small>Tarjeta de Alerta Rápida</small></div>
       <button class="net" id="net" type="button" title="Estado de conexión"><i></i><span id="net-t">En línea</span></button>
     </div>
     <div class="tabs" role="tablist" id="tabs" hidden>
@@ -198,7 +204,7 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
   <section id="v-login">
     <form class="login" id="lf" novalidate>
       <span class="logo"><img src="logo.png" alt="Patagonia Resources"></span>
-      <h2>Observaciones de Seguridad</h2>
+      <h2>TAR · Tarjeta de Alerta Rápida</h2>
       <p>Ingresá tu nombre y el PIN de cuadrilla que te dio tu supervisor.</p>
       <div class="field"><label for="l-nombre">Tu nombre</label><input type="text" id="l-nombre" autocomplete="name" placeholder="Ej. Juan Pérez"></div>
       <div class="field"><label for="l-pin">PIN de cuadrilla</label><input type="password" id="l-pin" inputmode="numeric" autocomplete="off"></div>
@@ -266,11 +272,16 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
         <label for="accion">Acción inmediata / correctiva<span class="sug" id="sg-accion" hidden>IA</span></label>
         <textarea id="accion" placeholder="Ej. Se detuvo la tarea y se colocó la traba."></textarea>
       </div>
+      <div class="field" id="fb-box" hidden>
+        <label for="novio">¿Qué no vio la IA?</label>
+        <textarea id="novio" placeholder="Ej. Operario sin casco a la derecha de la foto; eslinga con hilos cortados."></textarea>
+        <span class="meta">Escribilo con tus palabras. La IA lo va a buscar en las próximas fotos.</span>
+      </div>
       <div class="grid2">
         <div class="field"><label for="responsable">Responsable</label><input type="text" id="responsable" placeholder="Ej. Jefe de equipo" autocomplete="off"></div>
         <div class="field"><label for="limite">Fecha límite</label><input type="date" id="limite"></div>
       </div>
-      <button class="btn primary" type="submit" id="guardar">Registrar observación</button>
+      <button class="btn primary" type="submit" id="guardar">Registrar TAR</button>
       <div class="msg" id="fmsg" role="status"></div>
     </form>
   </section>
@@ -441,8 +452,13 @@ function analizar(){
     if(!S.touched.accion){$("accion").value=s.accion;$("sg-accion").hidden=false}
     box.innerHTML='<div class="h"><b>Sugerencia de la IA</b><span class="conf">confianza '+Math.round(s.confianza*100)+'%</span>'+(s.aprendio?'<span class="learn">Aprende del historial del equipo</span>':'')+'</div>'+
       (s.peligros&&s.peligros.length?'<div class="chips">'+s.peligros.map(function(p){return "<span>"+esc(p)+"</span>"}).join("")+"</div>":"")+
-      '<p>Completé los campos marcados con <span class="sug" style="margin:0">IA</span>. Revisalos y corregí lo que haga falta: tus correcciones le enseñan a la IA.</p><button type="button" class="linkbtn" id="reanalizar">Volver a analizar con lo que escribí</button>';
+      '<p>Completé los campos marcados con <span class="sug" style="margin:0">IA</span>. Revisalos y corregí lo que haga falta: tus correcciones le enseñan a la IA.</p><button type="button" class="linkbtn" id="reanalizar">Volver a analizar con lo que escribí</button>'+
+      '<div class="fb"><span>¿La IA vio todo?</span><button type="button" data-fb="si" aria-pressed="false">Sí</button><button type="button" data-fb="no" aria-pressed="false">No, se le pasó algo</button></div>';
     $("reanalizar").onclick=function(){S.touched={descripcion:true};analizar()};
+    box.querySelectorAll("[data-fb]").forEach(function(b){b.onclick=function(){
+      S.iaAcerto=b.dataset.fb;box.querySelectorAll("[data-fb]").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+      $("fb-box").hidden=S.iaAcerto!=="no";if(S.iaAcerto==="no")$("novio").focus();
+    }});
   }).catch(function(e){
     if(seq!==S.seq)return;
     if(e&&e.sinSenal){aiOffline(box);return}
@@ -456,7 +472,7 @@ function analizar(){
 function msg(t,cls){$("fmsg").textContent=t;$("fmsg").className="msg"+(cls===true?" err":cls?" "+cls:"")}
 function resetForm(){
   var keep={equipo:$("equipo").value,pozo:$("pozo").value,otro:$("equipo-otro").value};
-  $("f").reset();S.foto=null;S.iaSug=null;S.touched={};S.seq++;
+  $("f").reset();S.foto=null;S.iaSug=null;S.iaAcerto=null;S.touched={};S.seq++;$("fb-box").hidden=true;
   $("equipo").value=keep.equipo;$("pozo").value=keep.pozo;$("equipo-otro").value=keep.otro;$("equipo-otro").hidden=keep.equipo!=="__otro";
   $("photo-img").hidden=true;$("photo-img").removeAttribute("src");$("photo-empty").hidden=false;$("photo-retake").hidden=true;$("photo-box").classList.remove("has");$("ai").hidden=true;
   ["area","tipo","riesgo","descripcion","accion"].forEach(function(k){$("sg-"+k).hidden=true});
@@ -473,7 +489,9 @@ $("f").addEventListener("submit",function(e){
     uid:null,creada:new Date().toISOString(),offline:offline||!S.iaSug,foto:S.foto,mime:"image/jpeg",equipo:equipo,pozo:$("pozo").value.trim(),area:$("area").value,
     tipo:document.querySelector('input[name=tipo]:checked').value,riesgo:document.querySelector('input[name=riesgo]:checked').value,
     descripcion:$("descripcion").value.trim(),accion:$("accion").value.trim(),responsable:$("responsable").value.trim(),
-    limite:$("limite").value,observador:S.nombre,ia:S.iaSug}};
+    limite:$("limite").value,observador:S.nombre,ia:S.iaSug,
+    noVio:$("fb-box").hidden?"":$("novio").value.trim(),iaAcerto:S.iaSug?(S.iaAcerto||""):""}};
+  if(o.datos.noVio)o.datos.iaAcerto="no";
   o.datos.uid=o.uid;
   $("guardar").disabled=true;
   // Primero se guarda en el celular (así nunca se pierde), después se intenta enviar.
@@ -549,6 +567,7 @@ function detalleVer(){
     '<dt>Responsable</dt><dd>'+esc(r.responsable||"Sin asignar")+'</dd><dt>Fecha límite</dt><dd>'+esc(fmtD(r.limite)||"Sin fecha")+'</dd>'+
     '<dt>Registrada</dt><dd>'+esc(r.fecha)+(r.observador?" · "+esc(r.observador):"")+'</dd>'+
     (r.editadoPor?'<dt>Editada</dt><dd>'+esc(r.fechaEdicion)+' · '+esc(r.editadoPor)+'</dd>':"")+
+    (r.noVio?'<dt>La IA no vio</dt><dd>'+esc(r.noVio)+'</dd>':(r.iaAcerto==="Sí"?'<dt>IA</dt><dd>Acertó</dd>':""))+
     (r.estado==="cerrada"?'<dt>Cierre</dt><dd>'+esc(r.fechaCierre)+(r.cierre?"\n"+esc(r.cierre):"")+'</dd>':"")+'</dl>'+
     '<div class="box">'+supBox()+
     (r.estado!=="cerrada"?'<div class="field"><label for="d-com">Comentario de cierre</label><textarea id="d-com" placeholder="Qué se hizo para corregirla"></textarea></div><div class="actions">'+(r.estado==="abierta"?'<button class="btn ghost" type="button" data-st="en_curso">Pasar a En curso</button>':"")+'<button class="btn primary" type="button" data-st="cerrada">Cerrar observación</button></div>'
@@ -578,13 +597,15 @@ function detalleEditar(){
     '<div class="field"><label for="e-accion">Acción inmediata / correctiva</label><textarea id="e-accion">'+esc(r.accion)+'</textarea></div>'+
     '<div class="grid2"><div class="field"><label for="e-resp">Responsable</label><input type="text" id="e-resp" value="'+esc(r.responsable)+'"></div>'+
     '<div class="field"><label for="e-limite">Fecha límite</label><input type="date" id="e-limite" value="'+esc(r.limite)+'"></div></div>'+
+    '<div class="field"><label for="e-novio">¿Qué no vio la IA? <span class="opt">(opcional)</span></label><textarea id="e-novio" placeholder="Peligros de la foto que la IA no detectó">'+esc(r.noVio)+'</textarea></div>'+
     '<div class="box">'+supBox()+'<div class="actions"><button class="btn ghost" type="button" id="e-cancel">Cancelar</button><button class="btn primary" type="button" id="e-save">Guardar cambios</button></div><div class="msg" id="d-msg" role="status"></div></div>';
   $("d-x").onclick=cerrarDet;
   $("e-cancel").onclick=function(){S.mode="ver";detalle()};
   $("e-save").onclick=function(){
     var sup=supPin();if(!sup)return;
     var d={equipo:$("e-equipo").value,pozo:$("e-pozo").value.trim(),area:$("e-area").value,tipo:$("e-tipo").value,riesgo:$("e-riesgo").value,
-      descripcion:$("e-desc").value.trim(),accion:$("e-accion").value.trim(),responsable:$("e-resp").value.trim(),limite:$("e-limite").value};
+      descripcion:$("e-desc").value.trim(),accion:$("e-accion").value.trim(),responsable:$("e-resp").value.trim(),limite:$("e-limite").value,
+      noVio:$("e-novio").value.trim()};
     if(!d.descripcion){$("e-desc").focus();return dmsg("La descripción no puede quedar vacía.",true)}
     bloquear(true);dmsg("Guardando…");
     api("editar",{pinSup:sup,codigo:r.codigo,datos:d,quien:S.nombre}).then(function(){S.supPin=sup;S.mode="ver";cargar()}).catch(falla);
@@ -600,7 +621,7 @@ var MOCK={
   iniciar:function(d){if(!d.pin)throw new Error("PIN incorrecto.");return {equipos:["CP-206","CP-109","CP-207","SAI-252"],areas:["Piso de trabajo / boca de pozo","Mástil / plataforma de enganche","Subestructura","BOP / control de pozo","Bombas y piletas","Generación / tableros eléctricos","Izaje / cables / aparejo","Planchada / locación","Almacenamiento de químicos / combustibles","Vehículos / tránsito","Trailers / campamento","Otra"],ia:true}},
   analizar:function(){return {tipo:"Condición insegura",area:"Izaje / cables / aparejo",riesgo:"alto",descripcion:"(Simulado) Cable de aparejo con alambres cortados visibles cerca del guardacabo.",accion:"(Simulado) Sacar de servicio el cable y reemplazarlo; inspeccionar el resto del aparejo.",peligros:["Rotura de cable","Caída de carga"],confianza:0.78,aprendio:true}},
   guardar:function(r){var d=r.datos;if(MOCK._rows.some(function(x){return x.uid===d.uid}))return {duplicada:true};var c="OBS-DEMO-"+Date.now().toString().slice(-6);
-    MOCK._rows.unshift({uid:d.uid,codigo:c,fecha:fmtTs(Date.parse(d.creada)),equipo:d.equipo,pozo:d.pozo,area:d.area||"Izaje / cables / aparejo",tipo:d.tipo,riesgo:d.riesgo,descripcion:d.descripcion||"(Simulado) Completado por IA al sincronizar.",accion:d.accion,responsable:d.responsable,limite:d.limite,estado:"abierta",observador:d.observador,cierre:"",fechaCierre:"",sinSenal:d.offline});return {codigo:c}},
+    MOCK._rows.unshift({uid:d.uid,codigo:c,fecha:fmtTs(Date.parse(d.creada)),equipo:d.equipo,pozo:d.pozo,area:d.area||"Izaje / cables / aparejo",tipo:d.tipo,riesgo:d.riesgo,descripcion:d.descripcion||"(Simulado) Completado por IA al sincronizar.",accion:d.accion,responsable:d.responsable,limite:d.limite,estado:"abierta",observador:d.observador,cierre:"",fechaCierre:"",sinSenal:d.offline,noVio:d.noVio,iaAcerto:d.iaAcerto==="si"?"Sí":d.iaAcerto==="no"?"No":""});return {codigo:c}},
   listar:function(){return JSON.parse(JSON.stringify(MOCK._rows))},
   estado:function(d){if(!d.pinSup)throw new Error("PIN de supervisor incorrecto.");MOCK._rows.forEach(function(r){if(r.codigo===d.codigo){r.estado=d.estado;r.cierre=d.comentario||"";r.fechaCierre=d.estado==="cerrada"?"ahora":""}});return true},
   editar:function(d){if(!d.pinSup)throw new Error("PIN de supervisor incorrecto.");MOCK._rows.forEach(function(r){if(r.codigo===d.codigo){for(var k in d.datos)r[k]=d.datos[k];r.editadoPor=d.quien;r.fechaEdicion="ahora"}});return true},

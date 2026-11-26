@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra sin señal.
 // Al cambiar cualquier archivo de la app, subí el número de versión para que los celulares se actualicen.
-const CACHE = 'obs-pr-v1';
+const CACHE = 'obs-pr-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './logo.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
